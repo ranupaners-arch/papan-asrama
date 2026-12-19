@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Peran } from '../types'
 
 export function useNow(intervalMs = 1000): number {
   const [now, setNow] = useState(() => Date.now())
@@ -38,18 +37,6 @@ export function useTema(): [Tema, () => void] {
   }, [tema])
   const balik = useCallback(() => setTema((t) => (t === 'gelap' ? 'terang' : 'gelap')), [])
   return [tema, balik]
-}
-
-export function usePeran(): [Peran, (p: Peran) => void] {
-  const [peran, setPeran] = useState<Peran>(() => {
-    const t = bacaTersimpan('papan-asrama:peran')
-    return t === 'pengelola' || t === 'pos' ? t : 'penghuni'
-  })
-  const ubah = useCallback((p: Peran) => {
-    setPeran(p)
-    simpan('papan-asrama:peran', p)
-  }, [])
-  return [peran, ubah]
 }
 
 export function useMediaQuery(q: string): boolean {

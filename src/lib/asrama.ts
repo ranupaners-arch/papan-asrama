@@ -1,26 +1,9 @@
-import { MODE_ASLI } from './supabase'
 import type { Barang, Booking, KategoriRusak, Laporan, Pengumuman, Peran, RuangId, Temuan } from '../types'
 
 /** Penghuni yang sedang memakai perangkat ini (contoh fiktif). */
 export const SAYA = { nama: 'Salsa', lengkap: 'Salsa Nuraini', kamar: '308', lantai: 3 }
-/** Nama asrama yang tampil di merek. Mode asli menimpanya dari database. */
-export const ASRAMA = { nama: MODE_ASLI ? 'Asramamu' : 'Asrama Kenanga' }
 export const PER_LANTAI = 16
 export const TOTAL_PENGHUNI = 48
-
-/**
- * Jumlah penghuni per lantai untuk hitungan "sudah baca". Mode demo memakai angka contoh,
- * mode asli mengisinya dari database lewat isiKonfigurasi().
- */
-const jumlahLantai: Record<number, number> = { 1: PER_LANTAI, 2: PER_LANTAI, 3: PER_LANTAI }
-
-/** Dipanggil saat sesi asli siap. Mengganti profil perangkat ini dan angka asrama. */
-export function isiKonfigurasi(saya: typeof SAYA, perLantai: Record<number, number>, daftar: typeof SEMUA_PENGHUNI) {
-  Object.assign(SAYA, saya)
-  for (const k of Object.keys(jumlahLantai)) delete jumlahLantai[Number(k)]
-  Object.assign(jumlahLantai, perLantai)
-  SEMUA_PENGHUNI.splice(0, SEMUA_PENGHUNI.length, ...daftar)
-}
 
 /** Penghuni contoh per lantai: [nama, kamar]. Semua fiktif. */
 export const PENGHUNI: Record<number, [string, string][]> = {
@@ -29,7 +12,7 @@ export const PENGHUNI: Record<number, [string, string][]> = {
   3: [['Salsa', '308'], ['Rahma', '301'], ['Dika', '302'], ['Nabila', '303'], ['Fikri', '304'], ['Yuni', '305'], ['Rendi', '306'], ['Sekar', '307'], ['Galih', '309'], ['Putu', '310'], ['Okta', '311'], ['Laras', '312'], ['Imam', '313'], ['Ayu', '314'], ['Bima', '315'], ['Clara', '316']],
 }
 
-export const SEMUA_PENGHUNI: { id?: string; nama: string; kamar: string; lantai: number }[] = [1, 2, 3].flatMap((l) =>
+export const SEMUA_PENGHUNI: { nama: string; kamar: string; lantai: number }[] = [1, 2, 3].flatMap((l) =>
   PENGHUNI[l].map(([nama, kamar]) => ({ nama, kamar, lantai: l })),
 )
 
@@ -44,8 +27,7 @@ export function untukSaya(lantai?: number[]): boolean {
 }
 
 export function totalSasaran(p: Pick<Pengumuman, 'lantai'>): number {
-  const lantai = p.lantai && p.lantai.length ? p.lantai : Object.keys(jumlahLantai).map(Number)
-  return Math.max(1, lantai.reduce((n, l) => n + (jumlahLantai[l] ?? 0), 0))
+  return p.lantai && p.lantai.length ? p.lantai.length * PER_LANTAI : TOTAL_PENGHUNI
 }
 
 export function labelAudiens(lantai?: number[]): string {
@@ -59,11 +41,6 @@ export const aktif = (p: Pengumuman, now: number) => !p.kedaluwarsa || p.kedaluw
 
 /** Nama penghuni sasaran yang belum membaca. Urutan stabil per pengumuman, tanpa menyimpan daftar. */
 export function belumBaca(p: Pengumuman, sudahSaya: boolean): string[] {
-  // Mode asli untuk pengelola: daftar pembaca sungguhan dari database.
-  if (p.pembaca) {
-    const sudah = new Set(p.pembaca)
-    return SEMUA_PENGHUNI.filter((x) => untukLantai(p.lantai, x.lantai) && !(x.id && sudah.has(x.id))).map((x) => `${x.nama}${x.kamar ? ` (${x.kamar})` : ''}`)
-  }
   const sasaran = SEMUA_PENGHUNI.filter((x) => untukLantai(p.lantai, x.lantai))
   const sisa = Math.max(0, sasaran.length - p.sudahBaca)
   const acak = (s: string) => {
