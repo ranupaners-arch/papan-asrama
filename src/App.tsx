@@ -2,17 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Barang, Kegiatan, Laporan, Notif, Pengumuman, Peran, SlotPiket, TabId } from './types'
 import { Topbar } from './components/Topbar'
 import { Merek, NavBawah, NavSisi, type NavItem } from './components/Navigasi'
-import { Akun } from './components/Akun'
-import { PeranSwitch } from './components/PeranSwitch'
+import { Login } from './components/Login'
+import { authClient } from './lib/auth-client'
 import { Ringkasan } from './components/Ringkasan'
-import { IconAlat, IconBeranda, IconInfo, IconKalender, IconKotak, IconMegafon, IconPaket, IconPerisai, IconPiket, IconPulihkan, IconRuang } from './components/Icons'
+import { IconAlat, IconBeranda, IconInfo, IconKalender, IconKotak, IconMegafon, IconPaket, IconPiket, IconPulihkan, IconRuang } from './components/Icons'
 import { useKonfirmasi } from './components/Konfirmasi'
 import { useToast } from './components/Toast'
 import { PanelBarangTemuan } from './features/BarangTemuan'
 import { HariIni } from './features/HariIni'
 import { HasilCari } from './features/HasilCari'
 import { PanelInfo } from './features/Info'
-import { PanelKelola } from './features/Kelola'
 import { PanelKegiatan } from './features/Kegiatan'
 import { PanelKerusakan } from './features/Kerusakan'
 import { PanelPaket } from './features/Paket'
@@ -22,22 +21,27 @@ import { PanelPiket } from './features/Piket'
 import { PanelPolling } from './features/Polling'
 import { PanelRuang } from './features/Ruang'
 import { TempelWA } from './features/TempelWA'
-import { ASRAMA, SAYA, NAMA_PERAN, aktif, totalSasaran, untukSaya } from './lib/asrama'
+import { SAYA, NAMA_PERAN, aktif, totalSasaran, untukSaya } from './lib/asrama'
 import { useNow, useTema } from './lib/hooks'
-import { useSesi } from './lib/sesi'
-import { MODE_ASLI } from './lib/supabase'
 import { cari, type Hasil } from './lib/search'
 import { useBoard } from './lib/store'
 import { NAMA_HARI } from './lib/time'
 
-const URUTAN: TabId[] = ['hari', 'pengumuman', 'paket', 'kerusakan', 'barang', 'piket', 'kegiatan', 'ruang', 'info', 'kelola']
+const URUTAN: TabId[] = ['hari', 'pengumuman', 'paket', 'kerusakan', 'barang', 'piket', 'kegiatan', 'ruang', 'info']
 
 export default function App() {
-  const { state, dispatch, memuat } = useBoard()
+  const sesi = authClient.useSession()
+  if (sesi.isPending) return <p className="login-layar">Memuat...</p>
+  if (!sesi.data) return <Login />
+  const pengguna = sesi.data.user as typeof sesi.data.user & { role?: Peran }
+  return <Papan nama={pengguna.name} peran={pengguna.role ?? 'penghuni'} />
+}
+
+function Papan({ nama, peran }: { nama: string; peran: Peran }) {
+  const { state, dispatch } = useBoard()
   const toast = useToast()
   const konfirmasi = useKonfirmasi()
   const [tema, balikTema] = useTema()
-  const { peran, setPeran, bolehGantiPeran } = useSesi()
   const sekarang = useNow(15_000)
 
   const [tab, setTab] = useState<TabId>('hari')
@@ -95,14 +99,6 @@ export default function App() {
   const sama = (l: Laporan) => {
     dispatch({ type: 'laporan/sama', id: l.id })
     toast(`Tercatat. Sekarang ${l.terdampak + 1} penghuni terdampak, tidak perlu lapor ulang.`)
-  }
-
-  const gantiPeran = (p: Peran) => {
-    if (p === peran) return
-    setPeran(p)
-    if (p === 'pos' && tab !== 'paket') pindah('paket')
-    if (p !== 'pos' && tab === 'paket' && peran === 'pos') pindah('hari')
-    toast(`Tampil sebagai ${NAMA_PERAN[p].toLowerCase()}. Aksi yang muncul menyesuaikan peran.`, { nada: 'info' })
   }
 
   const notifPeran = useMemo(() => state.notif.filter((n) => n.untuk.includes(peran)).sort((a, b) => b.waktu - a.waktu), [state.notif, peran])
@@ -195,7 +191,7 @@ export default function App() {
   const resetData = async () => {
     const ya = await konfirmasi({
       judul: 'Kembalikan ke data contoh?',
-      isi: 'Semua perubahan yang kamu buat di browser ini (laporan, pengumuman, tukar piket, pendaftaran) akan diganti dengan data contoh awal.',
+      isi: 'Semua data di database (laporan, pengumuman, tukar piket, pendaftaran) akan diganti dengan data contoh awal untuk semua akun.',
       tombol: 'Kembalikan data contoh',
       nada: 'bahaya',
     })
@@ -220,7 +216,6 @@ export default function App() {
     { id: 'kegiatan', label: 'Kegiatan', ikon: <IconKalender size={18} /> },
     { id: 'ruang', label: 'Ruang bersama', ikon: <IconRuang size={18} /> },
     { id: 'info', label: 'Tata tertib', ikon: <IconInfo size={18} /> },
-    ...(peran === 'pengelola' ? [{ id: 'kelola' as TabId, label: 'Kelola', ikon: <IconPerisai size={18} /> }] : []),
   ]
 
   const idUtama: TabId[] = peran === 'pos' ? ['hari', 'paket', 'barang', 'pengumuman'] : ['hari', 'pengumuman', 'piket', 'barang']
@@ -239,19 +234,17 @@ export default function App() {
       <aside className="sisi">
         <Merek />
         <div className="sisi-peran">
-          {bolehGantiPeran ? (
-            <>
-              <p className="sisi-judul" id="judul-peran">
-                Lihat papan sebagai
-              </p>
-              <PeranSwitch peran={peran} onUbah={gantiPeran} />
-            </>
-          ) : (
-            <Akun />
-          )}
+          <p className="sisi-judul">Akun kamu</p>
+          <div className="akun-chip">
+            <span>{nama}</span>
+            <strong>{NAMA_PERAN[peran]}</strong>
+            <button type="button" className="btn btn--tipis" onClick={() => void authClient.signOut()}>
+              Keluar
+            </button>
+          </div>
         </div>
         <NavSisi items={tabs} aktif={tab} onPilih={pilihTab} />
-        <p className="sisi-kaki">{MODE_ASLI ? 'Data tersimpan di server asrama dan diperbarui langsung.' : 'Demo Cosmo Hacks 2026. Data contoh, tersimpan di browser ini.'}</p>
+        <p className="sisi-kaki">Data tersimpan di database server. Role mengikuti akun.</p>
       </aside>
 
       <div className="isi">
@@ -264,15 +257,16 @@ export default function App() {
           onNotifSemua={() => dispatch({ type: 'notif/semua', untuk: peran })}
           kata={kata}
           onKata={setKata}
-          peranHP={bolehGantiPeran ? <PeranSwitch peran={peran} onUbah={gantiPeran} /> : <Akun hp />}
+          peranHP={<div className="akun-chip">
+            <span>{nama}</span>
+            <strong>{NAMA_PERAN[peran]}</strong>
+            <button type="button" className="btn btn--tipis" onClick={() => void authClient.signOut()}>
+              Keluar
+            </button>
+          </div>}
         />
 
       <main id="konten" className="wadah utama">
-        {memuat && (
-          <p className="petunjuk" role="status">
-            Memuat data asrama
-          </p>
-        )}
         {!mencari && tab === 'hari' && <Ringkasan state={state} peran={peran} sekarang={sekarang} onPilih={pilihTab} />}
         <div
           key={mencari ? 'cari' : tab}
@@ -313,18 +307,15 @@ export default function App() {
               kata=""
               onSelesai={(kunci) => dispatch({ type: 'piket/selesai', kunci })}
               onTukar={tukarPiket}
-              pengelola={peran === 'pengelola'}
             />
           ) : tab === 'kegiatan' ? (
-            <PanelKegiatan data={state.kegiatan} sekarang={sekarang} fokusId={fokusId} kata="" onIkut={ikut} bolehIkut={peran === 'penghuni'} pengelola={peran === 'pengelola'}>
+            <PanelKegiatan data={state.kegiatan} sekarang={sekarang} fokusId={fokusId} kata="" onIkut={ikut} bolehIkut={peran === 'penghuni'}>
               <PanelPolling peran={peran} sekarang={sekarang} fokusId={fokusId} />
             </PanelKegiatan>
           ) : tab === 'ruang' ? (
             <PanelRuang peran={peran} sekarang={sekarang} fokusId={fokusId} />
           ) : tab === 'info' ? (
             <PanelInfo kata="" />
-          ) : tab === 'kelola' ? (
-            <PanelKelola sekarang={sekarang} />
           ) : (
             <PanelBarangTemuan
               peran={peran}
@@ -341,16 +332,14 @@ export default function App() {
       </main>
 
       <footer className="wadah kaki">
-        {MODE_ASLI ? (
-          <p>Papan {ASRAMA.nama}. Pengumuman, paket, dan laporan tersimpan di server asrama.</p>
-        ) : (
-          <>
-            <p>Papan Asrama Kenanga, proyek Cosmo Hacks 2026. Semua nama dan data di sini fiktif, tersimpan di browser ini.</p>
-            <button type="button" className="btn btn--tipis" onClick={resetData}>
-              <IconPulihkan size={16} />
-              Kembalikan data contoh
-            </button>
-          </>
+        <p>
+          Papan Asrama Kenanga. Data tersimpan di database server, role mengikuti akun yang login.
+        </p>
+        {peran === 'pengelola' && (
+          <button type="button" className="btn btn--tipis" onClick={resetData}>
+            <IconPulihkan size={16} />
+            Kembalikan data contoh
+          </button>
         )}
       </footer>
       </div>

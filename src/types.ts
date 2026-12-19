@@ -8,7 +8,6 @@ export type TabId =
   | 'kegiatan'
   | 'ruang'
   | 'info'
-  | 'kelola'
 
 export type Peran = 'penghuni' | 'pengelola' | 'pos'
 
@@ -30,8 +29,6 @@ export interface Pengumuman {
   kedaluwarsa?: number
   /** Jumlah penghuni sasaran yang sudah menekan "Sudah baca". */
   sudahBaca: number
-  /** Id profil yang sudah membaca. Hanya terisi untuk pengelola di mode asli. */
-  pembaca?: string[]
   dariWA?: boolean
 }
 
@@ -78,9 +75,6 @@ export interface Barang {
   status: StatusBarang
   ketemuPada?: number
   catatanKetemu?: string
-  /** Jalur foto di storage dan tautan sementaranya (mode asli). */
-  fotoPath?: string
-  fotoUrl?: string
 }
 
 export interface Paket {
@@ -91,8 +85,6 @@ export interface Paket {
   resi: string
   rak: string
   kode: string
-  /** Id profil penerima. Dipakai mode asli supaya paket hanya terlihat pemiliknya. */
-  penerimaId?: string
   tiba: number
   batas: number
   status: 'menunggu' | 'diambil'
@@ -163,13 +155,11 @@ export interface Temuan {
   klaimBarangId?: string
   kodeKlaim?: string
   diserahkanPada?: number
-  fotoPath?: string
-  fotoUrl?: string
 }
 
 export interface Notif {
   id: string
-  jenis: 'paket' | 'pengumuman' | 'laporan' | 'temuan' | 'polling' | 'ruang' | 'piket'
+  jenis: 'paket' | 'pengumuman' | 'laporan' | 'temuan' | 'polling' | 'ruang'
   judul: string
   isi: string
   waktu: number
