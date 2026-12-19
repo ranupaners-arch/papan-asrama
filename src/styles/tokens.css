@@ -1,0 +1,165 @@
+/* Token desain. Warna semantik, tipografi, jarak, bentuk, bayangan. */
+
+:root {
+  color-scheme: light;
+
+  /* Tipografi */
+  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-md: 0.9375rem; /* 15 */
+  --fs-lg: 1.0625rem; /* 17 */
+  --fs-xl: 1.375rem; /* 22 */
+
+  /* Jarak, kelipatan 4 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  /* Bentuk. Radius luar = radius dalam + padding. */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* Permukaan */
+  --bg: #f5f2ea;
+  --surface: #fffefb;
+  --surface-2: #faf7ef;
+  --surface-3: #ece7da;
+  --line: #e4dece;
+  --line-strong: #c9c1ab;
+
+  /* Teks */
+  --ink: #1a2420;
+  --ink-2: #3b4640;
+  --muted: #5b655e;
+
+  /* Merek */
+  --brand: #0f6b57;
+  --brand-hover: #0b5545;
+  --brand-on: #ffffff;
+  --brand-soft: #dcefe6;
+  --brand-text: #0b5545;
+  --focus: #0f8a6f;
+
+  /* Hero selalu gelap di kedua tema */
+  --hero-a: #0b2520;
+  --hero-b: #12443a;
+  --hero-c: #1f6f5a;
+
+  /* Semantik */
+  --k-penting-bg: #ffecea;
+  --k-penting-fg: #a8201a;
+  --k-fasilitas-bg: #e6f2ff;
+  --k-fasilitas-fg: #0a5598;
+  --k-keuangan-bg: #e2f5ea;
+  --k-keuangan-fg: #0b6335;
+  --k-umum-bg: #ece7da;
+  --k-umum-fg: #3b4640;
+  --dicari-bg: #fff1cf;
+  --dicari-fg: #864800;
+  --ketemu-bg: #dff4e8;
+  --ketemu-fg: #0b6335;
+  --bahaya: #c0261d;
+  --bahaya-bg: #ffecea;
+  --bahaya-fg: #a8201a;
+  --sukses: #0f7a45;
+  --sukses-hover: #0b6335;
+
+  /* Nada kartu statistik */
+  --nada-indigo-bg: #dcefe6;
+  --nada-indigo-fg: #0b5545;
+  --nada-teal-bg: #dcf5f1;
+  --nada-teal-fg: #0b6458;
+  --nada-amber-bg: #fff1cf;
+  --nada-amber-fg: #864800;
+  --nada-rose-bg: #ffe8ee;
+  --nada-rose-fg: #a3123f;
+  --nada-sky-bg: #e1f1fb;
+  --nada-sky-fg: #0b5a8a;
+  --nada-violet-bg: #f8e9dc;
+  --nada-violet-fg: #8a3d12;
+
+  /* Kebalikan tema, untuk toast */
+  --inv-bg: #17211d;
+  --inv-fg: #f1f4ef;
+
+  /* Bayangan berlapis: cincin 1px, kontak, lalu bayangan jauh */
+  --shadow-1: 0 0 0 1px rgb(18 24 38 / 0.05), 0 1px 2px rgb(18 24 38 / 0.05), 0 2px 8px rgb(18 24 38 / 0.04);
+  --shadow-2: 0 0 0 1px rgb(18 24 38 / 0.05), 0 2px 4px rgb(18 24 38 / 0.05), 0 12px 28px rgb(18 24 38 / 0.1);
+  --shadow-3: 0 0 0 1px rgb(18 24 38 / 0.06), 0 8px 16px rgb(18 24 38 / 0.1), 0 32px 64px rgb(18 24 38 / 0.2);
+  --scrim: rgb(10 12 28 / 0.5);
+}
+
+:root[data-tema='gelap'] {
+  color-scheme: dark;
+
+  --bg: #0b1210;
+  --surface: #131c19;
+  --surface-2: #18231f;
+  --surface-3: #212e29;
+  --line: #25332e;
+  --line-strong: #36483f;
+
+  --ink: #e9efe9;
+  --ink-2: #c6d0c8;
+  --muted: #9aa8a0;
+
+  --brand: #14806a;
+  --brand-hover: #1a937b;
+  --brand-on: #ffffff;
+  --brand-soft: #14332b;
+  --brand-text: #7fdcc0;
+  --focus: #7fdcc0;
+
+  --hero-a: #08201b;
+  --hero-b: #0f362d;
+  --hero-c: #1a5a4a;
+
+  --k-penting-bg: #3b1a1c;
+  --k-penting-fg: #ffa9a1;
+  --k-fasilitas-bg: #12293f;
+  --k-fasilitas-fg: #93cbff;
+  --k-keuangan-bg: #12301f;
+  --k-keuangan-fg: #86e3ad;
+  --k-umum-bg: #212e29;
+  --k-umum-fg: #c6d0c8;
+  --dicari-bg: #3a2b0c;
+  --dicari-fg: #ffd278;
+  --ketemu-bg: #12301f;
+  --ketemu-fg: #86e3ad;
+  --bahaya: #cf3a30;
+  --bahaya-bg: #3b1a1c;
+  --bahaya-fg: #ffa9a1;
+  --sukses: #15804a;
+  --sukses-hover: #0f6b3d;
+
+  --nada-indigo-bg: #14332b;
+  --nada-indigo-fg: #7fdcc0;
+  --nada-teal-bg: #0f302b;
+  --nada-teal-fg: #7fe0cf;
+  --nada-amber-bg: #3a2b0c;
+  --nada-amber-fg: #ffd278;
+  --nada-rose-bg: #3c1526;
+  --nada-rose-fg: #ffa3bf;
+  --nada-sky-bg: #11293a;
+  --nada-sky-fg: #8fd0f5;
+  --nada-violet-bg: #3a2416;
+  --nada-violet-fg: #ffbe91;
+
+  --inv-bg: #e9efe9;
+  --inv-fg: #121a17;
+
+  --shadow-1: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 0 0 1px rgb(255 255 255 / 0.08), 0 2px 4px rgb(0 0 0 / 0.4), 0 14px 32px rgb(0 0 0 / 0.45);
+  --shadow-3: 0 0 0 1px rgb(255 255 255 / 0.1), 0 8px 16px rgb(0 0 0 / 0.5), 0 32px 64px rgb(0 0 0 / 0.6);
+  --scrim: rgb(2 3 10 / 0.65);
+}
