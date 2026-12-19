@@ -397,6 +397,11 @@
   .kaki { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 
+@media (max-width: 360px) {
+  .nav-bawah ul { grid-template-columns: 0.9fr 1.3fr 1.15fr 0.85fr 0.9fr; }
+  .nav-bawah-btn { font-size: 9.5px; letter-spacing: -0.03em; }
+}
+
 @media (max-width: 720px) {
   .sambut { grid-template-columns: minmax(0, 1fr); padding: 20px; }
   .sambut-fakta { gap: 8px; }
@@ -418,3 +423,18 @@
 @media (max-width: 1199px) {
   .sambut { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Login dan chip akun */
+.login-layar { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; }
+.login-kartu { width: min(26rem, 100%); display: grid; gap: 0.85rem; padding: 1.75rem; border: 1px solid var(--garis, #e5e0d8); border-radius: 1.25rem; background: var(--permukaan, #fff); }
+.login-kartu h1 { font-size: 1.4rem; margin: 0; }
+.login-sub, .login-demo { margin: 0; opacity: 0.75; font-size: 0.9rem; }
+.login-field { display: grid; gap: 0.35rem; font-weight: 600; font-size: 0.9rem; }
+.login-field input { padding: 0.65rem 0.8rem; border: 1px solid var(--garis, #e5e0d8); border-radius: 0.7rem; font: inherit; background: transparent; color: inherit; }
+.login-galat { margin: 0; color: #b91c1c; font-size: 0.9rem; }
+.login-tombol { justify-content: center; }
+.akun-chip { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.9rem; }
+.akun-chip strong { padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--aksen-lembut, #ede9fe); }
+.akun-chip { color: inherit; }
+.akun-chip strong { color: #312e81; }
+.akun-chip .btn { color: inherit; }

@@ -83,7 +83,6 @@
 .notif-ikon--laporan { background: var(--nada-rose-bg); color: var(--nada-rose-fg); }
 .notif-ikon--temuan { background: var(--nada-violet-bg); color: var(--nada-violet-fg); }
 .notif-ikon--polling { background: var(--nada-amber-bg); color: var(--nada-amber-fg); }
-.notif-ikon--piket { background: var(--nada-amber-bg); color: var(--nada-amber-fg); }
 .notif-ikon--ruang { background: var(--nada-teal-bg); color: var(--nada-teal-fg); }
 .notif-teks { display: grid; flex: 1; min-width: 0; gap: 1px; }
 .notif-judul { font-weight: 650; font-size: var(--fs-md); line-height: 1.3; }
