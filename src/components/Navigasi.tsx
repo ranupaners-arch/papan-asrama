@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react'
-import { ASRAMA } from '../lib/asrama'
 import { IconAsrama, IconTitik } from './Icons'
 import { Modal } from './Modal'
 
@@ -104,7 +103,7 @@ export function Merek({ kecil }: { kecil?: boolean }) {
       </span>
       <span className="merek-teks">
         <strong>Papan Asrama</strong>
-        <span>{ASRAMA.nama}</span>
+        <span>Asrama Kenanga</span>
       </span>
     </div>
   )

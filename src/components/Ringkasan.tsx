@@ -80,7 +80,7 @@ export function Ringkasan({ state, peran, sekarang, onPilih }: { state: BoardSta
               <span className="fakta-ikon"><IconPiket size={16} /></span>
               <span className="fakta-teks">
                 <span className="fakta-label">Piket hari ini</span>
-                <strong>{hari.nama.length ? hari.nama.join(', ') : 'Belum ada petugas'}</strong>
+                <strong>{hari.nama.join(', ')}</strong>
                 <span className="fakta-sub">{hari.tugas}</span>
               </span>
             </button>

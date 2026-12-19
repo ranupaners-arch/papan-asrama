@@ -292,10 +292,3 @@ export const IconTitik = (p: IconProps) => (
     <circle cx="18.5" cy="12" r="1.25" fill="currentColor" />
   </Icon>
 )
-
-export const IconUnduh = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
-    <path d="M5 19h14" />
-  </Icon>
-)

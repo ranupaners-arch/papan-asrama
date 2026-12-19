@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { Notif } from '../types'
 import { waktuRelatif } from '../lib/time'
-import { IconAlat, IconCentang, IconKotak, IconLonceng, IconMegafon, IconPaket, IconPiket, IconPolling, IconRuang } from './Icons'
+import { IconAlat, IconCentang, IconKotak, IconLonceng, IconMegafon, IconPaket, IconPolling, IconRuang } from './Icons'
 
 const IKON: Record<Notif['jenis'], ReactNode> = {
   paket: <IconPaket size={16} />,
@@ -10,7 +10,6 @@ const IKON: Record<Notif['jenis'], ReactNode> = {
   temuan: <IconKotak size={16} />,
   polling: <IconPolling size={16} />,
   ruang: <IconRuang size={16} />,
-  piket: <IconPiket size={16} />,
 }
 
 interface Props {
