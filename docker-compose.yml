@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: papan-asrama-db
+    environment:
+      POSTGRES_USER: papan
+      POSTGRES_PASSWORD: papan
+      POSTGRES_DB: papan_asrama
+    ports:
+      - "5433:5432"
+    volumes:
+      - papan-db:/var/lib/postgresql/data
+
+volumes:
+  papan-db:
