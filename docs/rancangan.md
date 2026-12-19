@@ -32,6 +32,3 @@ TanStack Start, Supabase. Data contoh, jangan data asli penghuni.
 ## Pembaruan: papan kendali (sesi lanjutan)
 Dikritik terlalu mirip CRUD, jadi ditambah fitur portal penghuni (paket, laporan kerusakan, booking ruang, polling, RSVP, barang temuan, tata tertib, notifikasi) dan lima pembeda: tempel WhatsApp jadi kartu, sudah dibaca (41 dari 48), laporan anti duplikat (saya juga mengalami), pencocokan hilang dan temuan dengan klaim privat, serta pengalih peran. Pengumuman kedaluwarsa otomatis ke arsip, tab "Hari ini" jadi pembuka.
 Tidak dibuat: pembayaran, chat bebas, chatbot, login. Detail, alur demo 2 menit, dan batasan ada di README.
-
-## Status (tahap lanjutan)
-Tahap 1 (Supabase, login, peran, RLS, seed terpisah), tahap 2 (notifikasi realtime dan push, pengingat otomatis, foto, tempel WhatsApp dengan AI) dan tahap 3 (kode undangan, kelola penghuni, laporan bulanan, arsip unduh, uji Playwright) sudah ditulis. Detail, cara menyiapkan Supabase dan Cloudflare Pages, serta daftar yang belum terbukti di layanan sungguhan ada di README. Belum ada deploy dan tidak ada kunci di repo.
