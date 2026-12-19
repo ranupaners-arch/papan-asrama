@@ -6,6 +6,12 @@ Papan kendali kehidupan Asrama Kenanga (nama fiktif), proyek Cosmo Hacks 2026, t
 
 Semua nama dan data adalah contoh fiktif. Tidak ada data penghuni asli.
 
+![Tampilan desktop Papan Asrama](docs/tampilan-desktop.png)
+
+| Desktop | HP |
+| --- | --- |
+| ![Halaman Hari ini di desktop](docs/tampilan-desktop.png) | ![Halaman Hari ini di HP](docs/tampilan-mobile.png) |
+
 ## Dua mode
 
 | | Mode demo (bawaan) | Mode asli |
