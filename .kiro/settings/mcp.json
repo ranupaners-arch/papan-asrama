@@ -1,1 +1,0 @@
-{"mcpServers":{"affectui":{"url":"https://www.affectui.com/api/mcp"},"cloudflare":{"url":"https://mcp.cloudflare.com/mcp"},"context7":{"args":["-y","@upstash/context7-mcp@latest"],"command":"npx"},"github":{"url":"https://api.githubcopilot.com/mcp/"},"mobbin":{"url":"https://api.mobbin.com/mcp"}}}
