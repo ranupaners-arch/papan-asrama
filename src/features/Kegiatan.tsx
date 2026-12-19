@@ -1,8 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
-import { FormKegiatan } from './Atur'
-import { useKonfirmasi } from '../components/Konfirmasi'
-import { useToast } from '../components/Toast'
-import { useBoard } from '../lib/store'
+import { useMemo, type ReactNode } from 'react'
 import type { Kegiatan } from '../types'
 import { IconCentang, IconJam, IconKalender, IconLokasi, IconOrang, IconTambah } from '../components/Icons'
 import { Hitungan, Sorot } from '../components/Kecil'
@@ -18,7 +14,6 @@ interface Props {
   kata: string
   onIkut: (k: Kegiatan) => void
   bolehIkut: boolean
-  pengelola?: boolean
   children?: ReactNode
 }
 
@@ -31,9 +26,6 @@ function Kartu({
   kata,
   onIkut,
   bolehIkut,
-  pengelola,
-  onUbah,
-  onHapus,
 }: {
   k: Kegiatan
   indeks: number
@@ -43,17 +35,13 @@ function Kartu({
   kata: string
   onIkut: (k: Kegiatan) => void
   bolehIkut: boolean
-  pengelola?: boolean
-  onUbah: (k: Kegiatan) => void
-  onHapus: (k: Kegiatan) => void
 }) {
   const h = hitungMundur(k.mulai, k.durasiMenit, sekarang)
   const d = new Date(k.mulai)
   const akhir = k.mulai + k.durasiMenit * 60_000
-  const terbatas = k.kuota > 0
-  const penuh = terbatas && k.terdaftar >= k.kuota && !k.ikut
-  const persen = terbatas ? Math.min(100, Math.round((k.terdaftar / k.kuota) * 100)) : 0
-  const sisa = terbatas ? k.kuota - k.terdaftar : Infinity
+  const penuh = k.terdaftar >= k.kuota && !k.ikut
+  const persen = Math.min(100, Math.round((k.terdaftar / k.kuota) * 100))
+  const sisa = k.kuota - k.terdaftar
 
   return (
     <article
@@ -97,15 +85,13 @@ function Kartu({
         <div className="kuota">
           <div className="kuota-baris">
             <span>
-              <strong>{k.terdaftar}</strong> {terbatas ? `dari ${k.kuota} ` : ''}terdaftar
+              <strong>{k.terdaftar}</strong> dari {k.kuota} terdaftar
             </span>
-            {terbatas ? <span className={sisa <= 5 && sisa > 0 ? 'kuota-tipis' : undefined}>{sisa > 0 ? `${sisa} slot lagi` : 'Penuh'}</span> : <span>Tanpa batas</span>}
+            <span className={sisa <= 5 && sisa > 0 ? 'kuota-tipis' : undefined}>{sisa > 0 ? `${sisa} slot lagi` : 'Penuh'}</span>
           </div>
-          {terbatas && (
-            <div className="kuota-bar" role="presentation">
-              <span style={{ width: `${persen}%` }} />
-            </div>
-          )}
+          <div className="kuota-bar" role="presentation">
+            <span style={{ width: `${persen}%` }} />
+          </div>
         </div>
         {h.selesai ? (
           <span className="badge">Kegiatan selesai</span>
@@ -121,32 +107,12 @@ function Kartu({
             {k.ikut ? 'Kamu ikut' : penuh ? 'Kuota penuh' : 'Ikut kegiatan'}
           </button>
         ) : null}
-        {pengelola && (
-          <div className="atur-aksi">
-            <button type="button" className="btn btn--tipis" onClick={() => onUbah(k)}>
-              Ubah
-            </button>
-            <button type="button" className="btn btn--tipis" onClick={() => onHapus(k)}>
-              Hapus
-            </button>
-          </div>
-        )}
       </div>
     </article>
   )
 }
 
-export function PanelKegiatan({ data, sekarang, fokusId, kata, onIkut, bolehIkut, pengelola, children }: Props) {
-  const { dispatch } = useBoard()
-  const toast = useToast()
-  const konfirmasi = useKonfirmasi()
-  const [form, setForm] = useState<{ awal: Kegiatan | null } | null>(null)
-  const hapus = async (k: Kegiatan) => {
-    const ya = await konfirmasi({ judul: 'Hapus kegiatan ini?', isi: <><strong>{k.judul}</strong> dan daftar pendaftarnya akan dihapus.</>, tombol: 'Hapus kegiatan', nada: 'bahaya' })
-    if (!ya) return
-    dispatch({ type: 'kegiatan/hapus', id: k.id })
-    toast('Kegiatan dihapus', { nada: 'info' })
-  }
+export function PanelKegiatan({ data, sekarang, fokusId, kata, onIkut, bolehIkut, children }: Props) {
   const urut = useMemo(() => {
     const belum = data.filter((k) => k.mulai + k.durasiMenit * 60_000 > sekarang).sort((a, b) => a.mulai - b.mulai)
     const sudah = data.filter((k) => k.mulai + k.durasiMenit * 60_000 <= sekarang).sort((a, b) => b.mulai - a.mulai)
@@ -155,35 +121,16 @@ export function PanelKegiatan({ data, sekarang, fokusId, kata, onIkut, bolehIkut
 
   return (
     <div className="panel-isi">
-      <div className="toolbar">
-        <h2 className="seksi-judul">
-          <IconKalender size={16} />
-          Kegiatan dan RSVP
-        </h2>
-        {pengelola && (
-          <button type="button" className="btn btn--utama" onClick={() => setForm({ awal: null })}>
-            <IconTambah size={16} />
-            Tambah kegiatan
-          </button>
-        )}
-      </div>
-      {urut.length === 0 && <p className="petunjuk">Belum ada kegiatan.{pengelola ? ' Tambahkan yang pertama.' : ''}</p>}
+      <h2 className="seksi-judul">
+        <IconKalender size={16} />
+        Kegiatan dan RSVP
+      </h2>
       <div className="grid grid--kegiatan">
         {urut.map((k, i) => (
-          <Kartu key={k.id} k={k} indeks={i} utama={i === 0 && k.mulai + k.durasiMenit * 60_000 > sekarang} sekarang={sekarang} fokus={fokusId === k.id} kata={kata} onIkut={onIkut} bolehIkut={bolehIkut} pengelola={pengelola} onUbah={(x) => setForm({ awal: x })} onHapus={(x) => void hapus(x)} />
+          <Kartu key={k.id} k={k} indeks={i} utama={i === 0 && k.mulai + k.durasiMenit * 60_000 > sekarang} sekarang={sekarang} fokus={fokusId === k.id} kata={kata} onIkut={onIkut} bolehIkut={bolehIkut} />
         ))}
       </div>
       {children}
-      <FormKegiatan
-        buka={form !== null}
-        awal={form?.awal ?? null}
-        onTutup={() => setForm(null)}
-        onSimpan={(d) => {
-          dispatch({ type: 'kegiatan/simpan', data: d })
-          toast(form?.awal ? 'Kegiatan diperbarui' : 'Kegiatan ditambahkan')
-          setForm(null)
-        }}
-      />
     </div>
   )
 }

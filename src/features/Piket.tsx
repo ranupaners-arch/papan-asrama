@@ -1,7 +1,4 @@
 import { useState } from 'react'
-import { FormPiket } from './Atur'
-import { useToast } from '../components/Toast'
-import { useBoard } from '../lib/store'
 import type { PiketHari, SlotPiket } from '../types'
 import { IconCentang, IconKalender, IconTukar } from '../components/Icons'
 import { Avatar, Sorot } from '../components/Kecil'
@@ -17,16 +14,11 @@ interface Props {
   kata: string
   onSelesai: (kunci: string) => void
   onTukar: (a: SlotPiket, b: SlotPiket) => void
-  /** Pengelola boleh mengatur tugas dan petugas tiap hari. */
-  pengelola?: boolean
 }
 
-export function PanelPiket({ piket, selesai, sekarang, fokusId, kata, onSelesai, onTukar, pengelola }: Props) {
+export function PanelPiket({ piket, selesai, sekarang, fokusId, kata, onSelesai, onTukar }: Props) {
   const hariIni = indeksHari(sekarang)
   const [sumber, setSumber] = useState<SlotPiket | null>(null)
-  const [atur, setAtur] = useState<number | null>(null)
-  const { dispatch } = useBoard()
-  const toast = useToast()
 
   const awal = tanggalHariKe(sekarang, 0)
   const akhir = tanggalHariKe(sekarang, 6)
@@ -67,9 +59,9 @@ export function PanelPiket({ piket, selesai, sekarang, fokusId, kata, onSelesai,
           </ul>
           <p className="progres" aria-live="polite">
             <span className="progres-bar" aria-hidden="true">
-              <span style={{ width: `${hari.nama.length ? (sudah / hari.nama.length) * 100 : 0}%` }} />
+              <span style={{ width: `${(sudah / hari.nama.length) * 100}%` }} />
             </span>
-            {hari.nama.length ? `${sudah} dari ${hari.nama.length} sudah selesai` : 'Belum ada petugas hari ini'}
+            {sudah} dari {hari.nama.length} sudah selesai
           </p>
         </div>
       </section>
@@ -105,11 +97,6 @@ export function PanelPiket({ piket, selesai, sekarang, fokusId, kata, onSelesai,
                   <Sorot teks={p.tugas} kata={kata} />
                 </span>
                 <span className="baris-area">{p.area}</span>
-                {pengelola && (
-                  <button type="button" className="btn btn--tipis atur-tombol" onClick={() => setAtur(i)} aria-label={`Atur piket ${NAMA_HARI[i]}`}>
-                    Atur
-                  </button>
-                )}
               </div>
               <ul className="baris-orang" aria-label={`Petugas ${NAMA_HARI[i]}`}>
                 {p.nama.map((n) => {
@@ -135,17 +122,6 @@ export function PanelPiket({ piket, selesai, sekarang, fokusId, kata, onSelesai,
         })}
       </ol>
 
-      <FormPiket
-        hari={atur}
-        data={atur !== null ? piket[atur] : null}
-        onTutup={() => setAtur(null)}
-        onSimpan={(d) => {
-          if (atur === null) return
-          dispatch({ type: 'piket/atur', hari: atur, ...d })
-          toast(`Piket hari ${NAMA_HARI[atur]} disimpan`)
-          setAtur(null)
-        }}
-      />
       <ModalTukar
         sumber={sumber}
         piket={piket}

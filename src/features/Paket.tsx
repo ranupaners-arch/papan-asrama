@@ -299,7 +299,6 @@ function ModalCatat({ open, onTutup, pakai, onSimpan }: { open: boolean; onTutup
     batas.setHours(17, 0, 0, 0)
     onSimpan({
       penerima: orang.nama,
-      penerimaId: orang.id,
       kamar: orang.kamar,
       kurir,
       resi: resi.trim() || `PKT${Date.now().toString().slice(-8)}`,

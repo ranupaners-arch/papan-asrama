@@ -197,7 +197,7 @@ export function HariIni({ state, peran, sekarang, onPindah, onBaca, onSama }: Pr
   const jadwal: { waktu: number; ikon: ReactNode; judul: string; ket: string; tab: TabId; targetId?: string }[] = []
   const hariIdx = indeksHari(new Date(sekarang))
   const piket = state.piket[hariIdx]
-  if (piket.nama.length > 0) jadwal.push({ waktu: awal + 6 * 3_600_000, ikon: <IconPiket size={16} />, judul: `Piket: ${piket.tugas}`, ket: piket.nama.join(', '), tab: 'piket' })
+  jadwal.push({ waktu: awal + 6 * 3_600_000, ikon: <IconPiket size={16} />, judul: `Piket: ${piket.tugas}`, ket: piket.nama.join(', '), tab: 'piket' })
   for (const k of state.kegiatan.filter((x) => x.mulai >= awal && x.mulai < akhir))
     jadwal.push({ waktu: k.mulai, ikon: <IconKalender size={16} />, judul: k.judul, ket: `${k.lokasi}, ${k.terdaftar} terdaftar`, tab: 'kegiatan', targetId: k.id })
   for (const b of state.booking.filter((x) => x.mulai >= awal && x.mulai < akhir))

@@ -1,24 +1,13 @@
 import { useMemo, useState } from 'react'
 import type { KategoriInfo, Pengumuman, Peran } from '../types'
 import { KATEGORI, KategoriBadge } from '../components/Badges'
-import { keCsv, unduh } from '../lib/csv'
-import { CentangSukses, IconArsip, IconCari, IconJam, IconMata, IconOrang, IconSampah, IconSemat, IconSihir, IconTambah, IconTutup, IconUnduh } from '../components/Icons'
+import { CentangSukses, IconArsip, IconCari, IconJam, IconMata, IconOrang, IconSampah, IconSemat, IconSihir, IconTambah, IconTutup } from '../components/Icons'
 import { AngkaHalus, Hitungan, KeadaanKosong, Sorot } from '../components/Kecil'
 import { aktif, labelAudiens, totalSasaran, untukSaya } from '../lib/asrama'
 import { tanggalPendek, waktuRelatif } from '../lib/time'
 
 type Saring = 'semua' | KategoriInfo
 type Tampilan = 'aktif' | 'arsip'
-
-function unduhArsip(daftar: Pengumuman[], kata: string) {
-  const f = (t?: number) => (t ? new Date(t).toISOString().slice(0, 16).replace('T', ' ') : '')
-  const baris = [
-    ['Diposting', 'Kategori', 'Judul', 'Isi', 'Penulis', 'Audiens', 'Tenggat', 'Kedaluwarsa', 'Sudah baca'],
-    ...daftar.map((p) => [f(p.waktu), KATEGORI[p.kategori].label, p.judul, p.isi, p.penulis, labelAudiens(p.lantai), f(p.tenggat), f(p.kedaluwarsa), p.sudahBaca]),
-  ]
-  const tgl = new Date().toISOString().slice(0, 10)
-  unduh(`arsip-pengumuman${kata.trim() ? '-pencarian' : ''}-${tgl}.csv`, keCsv(baris))
-}
 
 interface Props {
   data: Pengumuman[]
@@ -274,17 +263,6 @@ export function PanelPengumuman({ data, dibaca, sekarang, peran, fokusId, onBuka
               </button>
             )}
           </div>
-          {arsipTampil.length > 0 && (
-            <div className="arsip-unduh">
-              <p className="petunjuk">
-                {cariArsip ? `${arsipTampil.length} dari ${arsip.length} arsip cocok dengan pencarian.` : `${arsip.length} pengumuman di arsip.`}
-              </p>
-              <button type="button" className="btn btn--tipis" onClick={() => unduhArsip(arsipTampil, cariArsip)}>
-                <IconUnduh size={16} />
-                Unduh {cariArsip ? 'hasil' : 'arsip'} (CSV)
-              </button>
-            </div>
-          )}
           {arsipTampil.length === 0 ? (
             <KeadaanKosong
               ikon={<IconArsip size={26} />}

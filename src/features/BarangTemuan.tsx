@@ -6,8 +6,6 @@ import { CentangSukses, IconCentang, IconGembok, IconJam, IconKotak, IconLokasi,
 import { KeadaanKosong, Sorot } from '../components/Kecil'
 import { Modal } from '../components/Modal'
 import { useToast } from '../components/Toast'
-import { FotoKartu, PilihFoto, type StatusFoto } from '../components/PilihFoto'
-import { MODE_ASLI } from '../lib/supabase'
 import { SAYA, cocokkan, kodeKlaim, periksaKlaim } from '../lib/asrama'
 import { useBoard } from '../lib/store'
 import { waktuRelatif } from '../lib/time'
@@ -29,7 +27,7 @@ interface Props {
 
 export function PanelBarangTemuan(props: Props) {
   const { peran, sekarang, fokusId } = props
-  const { state, dispatch, klaim: periksa } = useBoard()
+  const { state, dispatch } = useBoard()
   const toast = useToast()
   const [sub, setSub] = useState<Sub>('hilang')
   const [klaim, setKlaim] = useState<{ t: Temuan; b?: Barang } | null>(null)
@@ -127,15 +125,19 @@ export function PanelBarangTemuan(props: Props) {
       <ModalKlaim
         data={klaim}
         onTutup={() => setKlaim(null)}
-        onKirim={async (t, barang, teks) => {
-          const hasil = await periksa(t, barang?.id ?? '', teks)
+        onKirim={(t, barang, teks) => {
+          const hasil = periksaKlaim(t.ciriRahasia, teks)
           if (hasil.lolos) {
-            toast(`Klaim terverifikasi. Ambil di ${t.lokasiSimpan} dengan kode ${hasil.kode}.`)
+            const kode = kodeKlaim()
+            dispatch({ type: 'temuan/klaim', id: t.id, barangId: barang?.id ?? '', nama: SAYA.nama, lolos: true, kode })
+            toast(`Klaim terverifikasi. Ambil di ${t.lokasiSimpan} dengan kode ${kode}.`)
             setKlaim(null)
-            return hasil
+            return { lolos: true, sisa: MAKS_PERCOBAAN }
           }
-          toast(hasil.sisa > 0 ? `Ciri khusus belum cocok. Sisa percobaan ${hasil.sisa}.` : 'Percobaan habis. Datang ke pos satpam dengan KTM.', { nada: 'bahaya' })
-          return hasil
+          dispatch({ type: 'temuan/klaim', id: t.id, barangId: '', nama: SAYA.nama, lolos: false })
+          const sisa = MAKS_PERCOBAAN - (t.percobaan + 1)
+          toast(sisa > 0 ? `Ciri khusus belum cocok. Sisa percobaan ${sisa}.` : 'Percobaan habis. Datang ke pos satpam dengan KTM.', { nada: 'bahaya' })
+          return { lolos: false, sisa }
         }}
       />
       <FormTemuan
@@ -204,7 +206,6 @@ function DaftarTemuan({ peran, sekarang, fokusId, kata, pasangan, onKlaim, onFor
                 <span className="badge badge--fasilitas">Disimpan</span>
               )}
             </div>
-            <FotoKartu url={t.fotoUrl} nama={t.nama} />
             <p className="kartu-isi kartu-isi--penuh"><Sorot teks={t.ciri} kata={kata} /></p>
             <ul className="info-daftar">
               <li><IconLokasi size={15} /><span>Ditemukan di {t.lokasiTemu}</span></li>
@@ -272,7 +273,7 @@ function DaftarTemuan({ peran, sekarang, fokusId, kata, pasangan, onKlaim, onFor
   )
 }
 
-function ModalKlaim({ data, onTutup, onKirim }: { data: { t: Temuan; b?: Barang } | null; onTutup: () => void; onKirim: (t: Temuan, b: Barang | undefined, teks: string) => Promise<{ lolos: boolean; sisa: number }> }) {
+function ModalKlaim({ data, onTutup, onKirim }: { data: { t: Temuan; b?: Barang } | null; onTutup: () => void; onKirim: (t: Temuan, b: Barang | undefined, teks: string) => { lolos: boolean; sisa: number } }) {
   const { state } = useBoard()
   const [teks, setTeks] = useState('')
   const [pilih, setPilih] = useState('')
@@ -288,7 +289,7 @@ function ModalKlaim({ data, onTutup, onKirim }: { data: { t: Temuan; b?: Barang 
     setGalat('')
     setPilih('')
   }
-  const kirim = async (e: FormEvent) => {
+  const kirim = (e: FormEvent) => {
     e.preventDefault()
     if (!t) return
     if (teks.trim().length < 8) {
@@ -296,7 +297,7 @@ function ModalKlaim({ data, onTutup, onKirim }: { data: { t: Temuan; b?: Barang 
       setGoyang((n) => n + 1)
       return
     }
-    const hasil = await onKirim(t, state.barang.find((b) => b.id === barangId), teks)
+    const hasil = onKirim(t, state.barang.find((b) => b.id === barangId), teks)
     if (!hasil.lolos) {
       setGalat(hasil.sisa > 0 ? `Belum cocok dengan ciri yang dipegang petugas. Sisa percobaan ${hasil.sisa}.` : 'Percobaan habis. Datang ke pos satpam dengan KTM.')
       setGoyang((n) => n + 1)
@@ -367,12 +368,9 @@ function FormTemuan({ open, onTutup, peran, onSimpan }: { open: boolean; onTutup
   const [simpan, setSimpan] = useState('Pos satpam, rak temuan')
   const [galat, setGalat] = useState<Record<string, string>>({})
   const [goyang, setGoyang] = useState(0)
-  const [foto, setFoto] = useState<StatusFoto | null>(null)
-  const [mengirim, setMengirim] = useState(false)
 
-  const kirim = async (e: FormEvent) => {
+  const kirim = (e: FormEvent) => {
     e.preventDefault()
-    if (mengirim) return
     const g: Record<string, string> = {}
     if (nama.trim().length < 3) g.nama = 'Tulis nama barangnya.'
     if (ciri.trim().length < 6) g.ciri = 'Tulis ciri umum yang boleh dilihat semua orang.'
@@ -383,20 +381,7 @@ function FormTemuan({ open, onTutup, peran, onSimpan }: { open: boolean; onTutup
       setGoyang((n) => n + 1)
       return
     }
-    let fotoPath: string | undefined
-    if (foto?.ada) {
-      setMengirim(true)
-      try {
-        fotoPath = (await foto.unggah()) ?? undefined
-      } catch (err) {
-        setGalat({ foto: err instanceof Error ? err.message : 'Foto gagal diunggah.' })
-        setMengirim(false)
-        return
-      }
-      setMengirim(false)
-    }
     onSimpan({
-      fotoPath,
       nama: nama.trim(),
       jenis,
       ciri: ciri.trim(),
@@ -404,14 +389,13 @@ function FormTemuan({ open, onTutup, peran, onSimpan }: { open: boolean; onTutup
       lokasiTemu: lokasi.trim(),
       lokasiSimpan: simpan,
       waktuTemu: Date.now(),
-      penemu: peran === 'pos' ? (MODE_ASLI ? `${SAYA.nama}, petugas pos` : 'Pak Wahyu, satpam') : `${SAYA.nama}, kamar ${SAYA.kamar}`,
+      penemu: peran === 'pos' ? 'Pak Wahyu, satpam' : `${SAYA.nama}, kamar ${SAYA.kamar}`,
     })
     setNama('')
     setCiri('')
     setRahasia('')
     setLokasi('')
     setGalat({})
-    foto?.reset()
   }
 
   return (
@@ -426,8 +410,8 @@ function FormTemuan({ open, onTutup, peran, onSimpan }: { open: boolean; onTutup
           <button type="button" className="btn" onClick={onTutup}>
             Batal
           </button>
-          <button type="submit" form="form-temuan" className="btn btn--utama" disabled={mengirim}>
-            {mengirim ? 'Mengunggah foto' : 'Catat temuan'}
+          <button type="submit" form="form-temuan" className="btn btn--utama">
+            Catat temuan
           </button>
         </>
       }
@@ -446,8 +430,6 @@ function FormTemuan({ open, onTutup, peran, onSimpan }: { open: boolean; onTutup
         <Field label="Ciri pembeda (disembunyikan)" wajib error={galat.rahasia} goyang={goyang} hint="Hanya petugas yang melihat ini. Dipakai untuk memeriksa pemilik yang mengklaim.">
           {(p) => <textarea {...p} className="input input--area" rows={2} value={rahasia} maxLength={200} placeholder="Tanda kecil, isi, atau kerusakan yang tidak kelihatan sekilas" onChange={(e) => setRahasia(e.target.value)} />}
         </Field>
-        <PilihFoto aturan="Semua penghuni bisa melihat foto ini. Jangan perlihatkan ciri pembeda yang kamu sembunyikan di atas." kontrol={setFoto} />
-        {galat.foto && <p className="field-error" role="alert">{galat.foto}</p>}
         <div className="form-baris">
           <Field label="Ditemukan di" wajib error={galat.lokasi} goyang={goyang}>
             {(p) => <input {...p} className="input" value={lokasi} maxLength={70} placeholder="Contoh: Ruang cuci lantai 1" onChange={(e) => setLokasi(e.target.value)} />}

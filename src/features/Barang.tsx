@@ -6,7 +6,6 @@ import { IconSihir, IconCentang, IconJam, IconLokasi, IconPulihkan, IconSampah, 
 import { KeadaanKosong, Sorot } from '../components/Kecil'
 import { Modal } from '../components/Modal'
 import { uid } from '../lib/store'
-import { FotoKartu, PilihFoto, type StatusFoto } from '../components/PilihFoto'
 import { SAYA, type Pasangan } from '../lib/asrama'
 import { keInputLokal, waktuRelatif } from '../lib/time'
 
@@ -133,7 +132,6 @@ export function PanelBarang({ data, sekarang, peran, pasangan, temuan, fokusId, 
                 </div>
                 <StatusBadge status={b.status} />
               </div>
-              <FotoKartu url={b.fotoUrl} nama={b.nama} />
               <p className="kartu-isi kartu-isi--penuh">
                 <Sorot teks={b.ciri} kata={kata} />
               </p>
@@ -258,12 +256,9 @@ function FormBarang({
   const [kontak, setKontak] = useState(`Kamar ${SAYA.kamar}`)
   const [galat, setGalat] = useState<Record<string, string>>({})
   const [goyang, setGoyang] = useState(0)
-  const [foto, setFoto] = useState<StatusFoto | null>(null)
-  const [mengirim, setMengirim] = useState(false)
 
-  const kirim = async (e: FormEvent) => {
+  const kirim = (e: FormEvent) => {
     e.preventDefault()
-    if (mengirim) return
     const g: Record<string, string> = {}
     if (nama.trim().length < 3) g.nama = 'Tulis nama barangnya, misalnya "Botol minum biru".'
     if (ciri.trim().length < 8) g.ciri = 'Tambahkan ciri-ciri supaya mudah dikenali, misalnya warna, merek, atau tanda khusus.'
@@ -277,25 +272,12 @@ function FormBarang({
       setGoyang((n) => n + 1)
       return
     }
-    let fotoPath: string | undefined
-    if (foto?.ada) {
-      setMengirim(true)
-      try {
-        fotoPath = (await foto.unggah()) ?? undefined
-      } catch (err) {
-        setGalat({ foto: err instanceof Error ? err.message : 'Foto gagal diunggah.' })
-        setMengirim(false)
-        return
-      }
-      setMengirim(false)
-    }
     try {
       localStorage.setItem(KUNCI_PELAPOR, pelapor.trim())
     } catch {
       // abaikan
     }
     onSimpan({
-      fotoPath,
       id: uid('b'),
       nama: nama.trim(),
       jenis,
@@ -311,7 +293,6 @@ function FormBarang({
     setJenis('Perlengkapan')
     setKapan(keInputLokal(Date.now()))
     setGalat({})
-    foto?.reset()
   }
 
   return (
@@ -326,8 +307,8 @@ function FormBarang({
           <button type="button" className="btn" onClick={onTutup}>
             Batal
           </button>
-          <button type="submit" form="form-barang" className="btn btn--utama" disabled={mengirim}>
-            {mengirim ? 'Mengunggah foto' : 'Posting laporan'}
+          <button type="submit" form="form-barang" className="btn btn--utama">
+            Posting laporan
           </button>
         </>
       }
@@ -351,8 +332,6 @@ function FormBarang({
             {(p) => <input {...p} className="input" type="datetime-local" value={kapan} max={keInputLokal(Date.now())} onChange={(e) => setKapan(e.target.value)} />}
           </Field>
         </div>
-        <PilihFoto kontrol={setFoto} />
-        {galat.foto && <p className="field-error" role="alert">{galat.foto}</p>}
         <div className="form-baris">
           <Field label="Nama pelapor" wajib error={galat.pelapor} goyang={goyang}>
             {(p) => <input {...p} className="input" value={pelapor} maxLength={40} autoComplete="off" onChange={(e) => setPelapor(e.target.value)} />}

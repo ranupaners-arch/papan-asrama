@@ -1,6 +1,4 @@
 import { useMemo, useState } from 'react'
-import { AI_TERSEDIA, uraiDenganAI } from '../lib/aiWa'
-import type { HasilWA } from '../lib/wa'
 import type { KategoriInfo, Pengumuman } from '../types'
 import { KATEGORI, KategoriBadge } from '../components/Badges'
 import { Field, PilihChip, PilihLantai } from '../components/Form'
@@ -27,32 +25,11 @@ export function TempelWA({ open, onTutup, onSimpan }: { open: boolean; onTutup: 
   const [ubah, setUbah] = useState<Ubahan>({})
   const [sekarang] = useState(() => Date.now())
 
-  const [ai, setAi] = useState<HasilWA | null>(null)
-  const [aiStatus, setAiStatus] = useState<'diam' | 'proses' | 'galat'>('diam')
-  const [aiPesan, setAiPesan] = useState('')
-
-  const aturan = useMemo(() => (teks.trim() ? urai(teks, Date.now()) : null), [teks])
-  const hasil = ai ?? aturan
+  const hasil = useMemo(() => (teks.trim() ? urai(teks, Date.now()) : null), [teks])
 
   const isi = (t: string) => {
     setTeks(t)
     setUbah({})
-    setAi(null)
-    setAiStatus('diam')
-  }
-
-  const rapikanAI = async () => {
-    setAiStatus('proses')
-    setAiPesan('')
-    try {
-      const h = await uraiDenganAI(teks)
-      setUbah({})
-      setAi(h)
-      setAiStatus('diam')
-    } catch (e) {
-      setAiPesan(e instanceof Error ? e.message : 'AI belum bisa dipakai.')
-      setAiStatus('galat')
-    }
   }
 
   const judul = ubah.judul ?? hasil?.judul ?? ''
@@ -127,20 +104,6 @@ export function TempelWA({ open, onTutup, onSimpan }: { open: boolean; onTutup: 
           </button>
         </div>
 
-        {AI_TERSEDIA && (
-          <div className="tempel-ai">
-            <button type="button" className="btn" disabled={teks.trim().length < 20 || aiStatus === 'proses'} onClick={() => void rapikanAI()}>
-              <IconSihir size={16} />
-              {aiStatus === 'proses' ? 'AI sedang membaca' : ai ? 'Rapikan ulang dengan AI' : 'Rapikan dengan AI'}
-            </button>
-            <p className="petunjuk" role={aiStatus === 'galat' ? 'alert' : undefined}>
-              {aiStatus === 'galat'
-                ? `${aiPesan} Hasil di bawah memakai aturan biasa, tetap bisa disunting.`
-                : 'Teks dikirim ke layanan AI dengan nomor telepon dan email disamarkan. Hasilnya tetap kamu periksa sebelum posting.'}
-            </p>
-          </div>
-        )}
-
         {teks.trim() && !hasil && (
           <p className="tempel-kosong">Belum ada pengumuman yang bisa dikenali. Tambahkan teks yang lebih lengkap.</p>
         )}
@@ -149,11 +112,7 @@ export function TempelWA({ open, onTutup, onSimpan }: { open: boolean; onTutup: 
           <div className="tempel-hasil rise" style={{ ['--i' as string]: 0 }} key={teks.length > 0 ? 'ada' : 'kosong'}>
             <p className="tempel-ringkas">
               <IconSihir size={16} />
-              {ai ? (
-                <>
-                  <strong>Dirapikan AI.</strong> Periksa judul, tanggal, dan audiens sebelum posting.
-                </>
-              ) : hasil.jumlahPesan > 1 ? (
+              {hasil.jumlahPesan > 1 ? (
                 <>
                   Dari <strong>{hasil.jumlahPesan} pesan</strong>, 1 dikenali sebagai pengumuman. {hasil.diabaikan} obrolan dilewati.
                 </>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { TabId } from '../types'
 import type { Hasil } from '../lib/search'
-import { IconAlat, IconBeranda, IconCari, IconInfo, IconKalender, IconKotak, IconMegafon, IconPaket, IconPanahKanan, IconPerisai, IconPiket, IconRuang } from '../components/Icons'
+import { IconAlat, IconBeranda, IconCari, IconInfo, IconKalender, IconKotak, IconMegafon, IconPaket, IconPanahKanan, IconPiket, IconRuang } from '../components/Icons'
 import { KeadaanKosong, Sorot } from '../components/Kecil'
 
 const IKON: Record<TabId, ReactNode> = {
@@ -14,7 +14,6 @@ const IKON: Record<TabId, ReactNode> = {
   piket: <IconPiket size={18} />,
   kegiatan: <IconKalender size={18} />,
   barang: <IconKotak size={18} />,
-  kelola: <IconPerisai size={18} />,
 }
 
 export function HasilCari({ hasil, kata, onPilih, onHapus }: { hasil: Hasil[]; kata: string; onPilih: (h: Hasil) => void; onHapus: () => void }) {

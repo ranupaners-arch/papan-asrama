@@ -1,8 +1,5 @@
-import { useState } from 'react'
 import type { Peran, Polling } from '../types'
-import { FormPolling } from './Atur'
-import { useKonfirmasi } from '../components/Konfirmasi'
-import { CentangSukses, IconJam, IconPolling, IconTambah } from '../components/Icons'
+import { CentangSukses, IconJam, IconPolling } from '../components/Icons'
 import { AngkaHalus, Hitungan } from '../components/Kecil'
 import { useToast } from '../components/Toast'
 import { useBoard } from '../lib/store'
@@ -10,7 +7,6 @@ import { useBoard } from '../lib/store'
 function Kartu({ p, peran, sekarang, fokus, indeks }: { p: Polling; peran: Peran; sekarang: number; fokus: boolean; indeks: number }) {
   const { dispatch } = useBoard()
   const toast = useToast()
-  const konfirmasi = useKonfirmasi()
   const total = p.opsi.reduce((n, o) => n + o.suara, 0)
   const tutup = p.berakhir <= sekarang
   const boleh = peran === 'penghuni' && !p.dipilih && !tutup
@@ -66,57 +62,21 @@ function Kartu({ p, peran, sekarang, fokus, indeks }: { p: Polling; peran: Peran
       </ul>
       <p className="meta-teks">
         <AngkaHalus nilai={total} /> suara.{' '}
-        {p.dipilih ? 'Kamu sudah memilih. Satu orang satu suara.' : peran === 'penghuni' ? (tutup ? 'Polling sudah ditutup.' : 'Pilih satu, tidak bisa diubah.') : 'Hanya penghuni yang bisa memilih.'}
+        {p.dipilih ? 'Kamu sudah memilih. Satu orang satu suara di perangkat ini.' : peran === 'penghuni' ? (tutup ? 'Polling sudah ditutup.' : 'Pilih satu, tidak bisa diubah.') : 'Hanya penghuni yang bisa memilih.'}
       </p>
-      {peran === 'pengelola' && (
-        <div className="atur-aksi">
-          <button
-            type="button"
-            className="btn btn--tipis"
-            onClick={async () => {
-              const ya = await konfirmasi({ judul: 'Hapus polling ini?', isi: <><strong>{p.pertanyaan}</strong> dan semua suaranya akan dihapus.</>, tombol: 'Hapus polling', nada: 'bahaya' })
-              if (!ya) return
-              dispatch({ type: 'polling/hapus', id: p.id })
-              toast('Polling dihapus', { nada: 'info' })
-            }}
-          >
-            Hapus polling
-          </button>
-        </div>
-      )}
     </article>
   )
 }
 
 export function PanelPolling({ peran, sekarang, fokusId }: { peran: Peran; sekarang: number; fokusId: string | null }) {
-  const { state, dispatch } = useBoard()
-  const toast = useToast()
-  const [buat, setBuat] = useState(false)
-  const aktif = state.polling.filter((p) => p.berakhir > sekarang || p.dipilih || peran === 'pengelola')
+  const { state } = useBoard()
+  const aktif = state.polling.filter((p) => p.berakhir > sekarang || p.dipilih)
   return (
     <section aria-labelledby="judul-polling">
-      <div className="toolbar">
-        <h2 className="seksi-judul" id="judul-polling">
-          <IconPolling size={16} />
-          Polling warga
-        </h2>
-        {peran === 'pengelola' && (
-          <button type="button" className="btn" onClick={() => setBuat(true)}>
-            <IconTambah size={16} />
-            Buat polling
-          </button>
-        )}
-      </div>
-      {aktif.length === 0 && <p className="petunjuk">Belum ada polling.</p>}
-      <FormPolling
-        buka={buat}
-        onTutup={() => setBuat(false)}
-        onSimpan={(d) => {
-          dispatch({ type: 'polling/buat', data: d })
-          toast('Polling dibuat')
-          setBuat(false)
-        }}
-      />
+      <h2 className="seksi-judul" id="judul-polling">
+        <IconPolling size={16} />
+        Polling warga
+      </h2>
       <div className="grid grid--polling">
         {aktif.map((p, i) => (
           <Kartu key={p.id} p={p} peran={peran} sekarang={sekarang} fokus={fokusId === p.id} indeks={i} />
